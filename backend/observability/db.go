@@ -29,7 +29,7 @@ func NewTracedDB(serviceName string) *TracedDB {
 
 // Query traces a database read operation
 func (db *TracedDB) Query(ctx context.Context, table string, operation string, filter string) context.Context {
-	ctx, span := db.tracer.Start(ctx, fmt.Sprintf("DB %s %s", operation, table),
+	ctx, span := db.tracer.Start(ctx, fmt.Sprintf("in-memory %s %s", operation, table),
 		trace.WithSpanKind(trace.SpanKindClient),
 	)
 	span.SetAttributes(
@@ -48,7 +48,7 @@ func (db *TracedDB) Query(ctx context.Context, table string, operation string, f
 
 // Insert traces a database write operation
 func (db *TracedDB) Insert(ctx context.Context, table string, id string) context.Context {
-	ctx, span := db.tracer.Start(ctx, fmt.Sprintf("DB INSERT %s", table),
+	ctx, span := db.tracer.Start(ctx, fmt.Sprintf("in-memory INSERT %s", table),
 		trace.WithSpanKind(trace.SpanKindClient),
 	)
 	span.SetAttributes(
@@ -66,7 +66,7 @@ func (db *TracedDB) Insert(ctx context.Context, table string, id string) context
 
 // Update traces a database update operation
 func (db *TracedDB) Update(ctx context.Context, table string, id string, fields string) context.Context {
-	ctx, span := db.tracer.Start(ctx, fmt.Sprintf("DB UPDATE %s", table),
+	ctx, span := db.tracer.Start(ctx, fmt.Sprintf("in-memory UPDATE %s", table),
 		trace.WithSpanKind(trace.SpanKindClient),
 	)
 	span.SetAttributes(
