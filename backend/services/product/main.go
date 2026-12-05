@@ -1,8 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"image"
+	"image/color"
+	"image/png"
 	"log"
 	"net/http"
 	"os"
@@ -15,7 +19,28 @@ import (
 // failure in /products, used for observability drills (Mimir/Loki/Tempo/Pyroscope).
 var simulateLoadIssue = os.Getenv("SIMULATE_LOAD_ISSUE") == "true"
 
+// simulateHeavyImage toggles a drill where every /products request processes
+// full-resolution product photos (generate + PNG encode) instead of small thumbnails.
+// Shows up as heavy CPU in image/png encoding and high heap allocation in Pyroscope.
+var simulateHeavyImage = os.Getenv("SIMULATE_HEAVY_IMAGE") == "true"
+
 var productRequestCounter int64
+
+// renderProductImage simulates serving one full-resolution product photo:
+// it allocates a 2000x2000 RGBA image (~16 MB) and encodes it to PNG.
+// A proper fix is to resize once to a thumbnail (e.g. 400x400) and cache the result.
+func renderProductImage(p Product) int {
+	const size = 2000
+	img := image.NewRGBA(image.Rect(0, 0, size, size))
+	for y := 0; y < size; y++ {
+		for x := 0; x < size; x++ {
+			img.Set(x, y, color.RGBA{uint8(x + len(p.Name)), uint8(y), uint8(x ^ y), 255})
+		}
+	}
+	var buf bytes.Buffer
+	png.Encode(&buf, img)
+	return buf.Len()
+}
 
 // rankProductsByRelevance does a deliberately inefficient O(n^3)-ish scoring pass
 // to simulate a slow/expensive product-ranking algorithm, so it shows up as a
@@ -72,6 +97,13 @@ func main() {
 		db.Query(r.Context(), "products", "SELECT", "*")
 
 		result := products
+		if simulateHeavyImage {
+			total := 0
+			for _, p := range products {
+				total += renderProductImage(p)
+			}
+			log.Printf("[PRODUCT] processed %d full-size product images (%d bytes)", len(products), total)
+		}
 		if simulateLoadIssue {
 			n := atomic.AddInt64(&productRequestCounter, 1)
 			if n%2 == 0 {
