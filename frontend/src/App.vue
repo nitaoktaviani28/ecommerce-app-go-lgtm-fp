@@ -277,7 +277,7 @@
 
 <script>
 import axios from 'axios'
-import { initFaro, getFaro } from './faro'
+import { initFaro, trackEvent, trackError, trackLog } from '../observability/faro'
 
 initFaro()
 
@@ -340,7 +340,7 @@ export default {
         localStorage.setItem('shopUser', JSON.stringify(this.user))
         this.loadProducts()
         this.loadOrders()
-        getFaro()?.api.pushEvent('user_auth', { type: this.authMode, email: this.user.email })
+        trackEvent('user_auth', { type: this.authMode, email: this.user.email })
       } catch (err) {
         this.authError = err.response?.data?.error || 'Authentication failed'
       } finally {
@@ -377,7 +377,7 @@ export default {
         this.cart.push({ product, qty: 1 })
       }
       this.showNotification(`${product.name} added to cart`, 'success')
-      getFaro()?.api.pushEvent('add_to_cart', { product_id: product.id, product_name: product.name })
+      trackEvent('add_to_cart', { product_id: product.id, product_name: product.name })
     },
     updateQty(item, delta) {
       item.qty += delta
@@ -402,7 +402,7 @@ export default {
         const orderRes = await axios.post(`${API_URL}/orders`, orderData)
         const order = orderRes.data
 
-        getFaro()?.api.pushEvent('checkout_completed', { order_id: order.id, total: String(order.total) })
+        trackEvent('checkout_completed', { order_id: order.id, total: String(order.total) })
         this.cart = []
         this.showNotification('Order placed successfully!', 'success')
         this.currentPage = 'orders'
@@ -440,8 +440,8 @@ export default {
         const obj = null
         obj.nonExistentMethod()
       } catch (err) {
-        getFaro()?.api.pushError(err)
-        getFaro()?.api.pushLog(['[TEST ERROR] Manually triggered error for testing'], { level: 'error' })
+        trackError(err)
+        trackLog(['[TEST ERROR] Manually triggered error for testing'], 'error')
         this.showNotification('Errors triggered! (404 + 500 + Exception)', 'error')
         throw err
       }

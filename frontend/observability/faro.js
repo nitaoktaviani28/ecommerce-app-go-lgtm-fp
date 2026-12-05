@@ -1,3 +1,5 @@
+// Semua kode LGTM untuk frontend (Faro RUM) ada di folder ini.
+// App.vue hanya memanggil initFaro() dan trackEvent/trackError/trackLog.
 import {
   initializeFaro,
   getWebInstrumentations,
@@ -48,4 +50,19 @@ export function initFaro() {
 
 export function getFaro() {
   return faroInstance
+}
+
+// Event bisnis, misalnya add_to_cart atau checkout_completed.
+export function trackEvent(name, attributes) {
+  faroInstance?.api.pushEvent(name, attributes)
+}
+
+// Error yang tertangkap aplikasi.
+export function trackError(error) {
+  faroInstance?.api.pushError(error)
+}
+
+// Log manual dengan level, misalnya untuk tes error.
+export function trackLog(messages, level = 'info') {
+  faroInstance?.api.pushLog(messages, { level })
 }
