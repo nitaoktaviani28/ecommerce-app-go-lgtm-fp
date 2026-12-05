@@ -1,13 +1,21 @@
 global:
   extraEnv:
+    - name: AZURE_ACCOUNT_NAME
+      valueFrom:
+        secretKeyRef:
+          name: tempo-azure-secret
+          key: AZURE_STORAGE_ACCOUNT_NAME
     - name: AZURE_ACCOUNT_KEY
-      value: "${AZURE_STORAGE_ACCOUNT_KEY}"
+      valueFrom:
+        secretKeyRef:
+          name: tempo-azure-secret
+          key: AZURE_STORAGE_ACCOUNT_KEY
 
 storage:
   trace:
     backend: azure
     azure:
-      storage_account_name: blobstoragelgtm01
+      storage_account_name: ${AZURE_ACCOUNT_NAME}
       storage_account_key: ${AZURE_ACCOUNT_KEY}
       container_name: tempo-traces
       endpoint_suffix: blob.core.windows.net
@@ -97,11 +105,14 @@ metricsGenerator:
   extraArgs:
     - -config.expand-env=true
   config:
+    processor:
+      service_graphs: {}
+      span_metrics: {}
     storage:
       remote_write:
         - url: http://mimir-gateway.monitoring.svc.cluster.local/api/v1/push
           headers:
-            X-Scope-OrgID: tempo-metrics
+            X-Scope-OrgID: nodes
   resources:
     requests:
       cpu: 50m
@@ -109,3 +120,10 @@ metricsGenerator:
     limits:
       cpu: 200m
       memory: 256Mi
+
+overrides:
+  defaults:
+    metrics_generator:
+      processors:
+        - service-graphs
+        - span-metrics

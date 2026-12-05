@@ -14,37 +14,61 @@ persistence:
     - ReadWriteOnce
   size: 5Gi
 
+# ── Admin account (built-in, bawaan Helm chart) ──────────────────────────────
+# Ini akun kamu sebagai admin: bisa lihat SEMUA dashboard + edit.
+# GANTI adminPassword sebelum apply, atau lebih baik pakai existingSecret
+# (lihat komentar di bawah) supaya password gak nempel plaintext di values.yaml.
+adminUser: admin
+adminPassword: "userlogin"
+
+# Opsi lebih aman (rekomendasi untuk production), ganti 2 baris di atas dengan ini:
+# admin:
+#   existingSecret: "grafana-admin-credentials"
+#   userKey: admin-user
+#   passwordKey: admin-password
+
 # Drilldown plugins (Logs, Traces, Metrics, Profiles)
 plugins:
   - grafana-lokiexplore-app
   - grafana-exploretraces-app
   - grafana-pyroscope-app
   - grafana-metricsdrilldown-app
+  - grafana-llm-app
 
 env:
   GF_FEATURE_TOGGLES_ENABLE: "traceToProfiles,traceToMetrics,correlations,exploreLogsAggregatedMetrics"
-  GF_SMTP_PASSWORD__FILE: /etc/secrets/grafana-smtp/password
+  # GF_SMTP_PASSWORD__FILE dinonaktifkan sementara: Secret grafana-smtp belum ada di cluster.
+  # Aktifkan lagi setelah Secret dibuat (lihat extraSecretMounts di bawah).
   GF_AZURE_MANAGED_IDENTITY_ENABLED: "true"
   GF_AZURE_MANAGED_IDENTITY_CLIENT_ID: "0f6f8773-7118-40f4-9698-e22f32f11ffe"
 
-extraSecretMounts:
-  - name: grafana-smtp
-    secretName: grafana-smtp
-    mountPath: /etc/secrets/grafana-smtp
-    readOnly: true
+# extraSecretMounts dinonaktifkan sementara karena Secret grafana-smtp belum ada.
+# extraSecretMounts:
+#   - name: grafana-smtp
+#     secretName: grafana-smtp
+#     mountPath: /etc/secrets/grafana-smtp
+#     readOnly: true
+
 
 grafana.ini:
   auth:
-    disable_login_form: true
+    # Login form AKTIF lagi — user harus login pakai username/password.
+    disable_login_form: false
   auth.anonymous:
-    enabled: true
-    org_role: Admin
-  auth.basic:
+    # Matikan auto-login anonymous. Sebelumnya ini true dengan org_role Admin,
+    # artinya SIAPAPUN yang buka URL langsung jadi Admin tanpa login.
     enabled: false
+  auth.basic:
+    enabled: true
   users:
     allow_sign_up: false
+    # User baru yang dibuat lewat API (lihat provision-users.sh) otomatis masuk
+    # org utama dengan role Viewer. Role ini yang jadi baseline "read-only,
+    # gak bisa edit" untuk semua akun customer.
+    auto_assign_org: true
+    auto_assign_org_role: Viewer
   feature_toggles:
-    enable: "traceToProfiles traceToMetrics correlations exploreLogsAggregatedMetrics"
+    enable: "traceToProfiles traceToMetrics correlations exploreLogsAggregatedMetrics dashgpt"
   smtp:
     enabled: true
     host: smtp.gmail.com:587
@@ -69,6 +93,12 @@ datasources:
               url: $${__value.raw}
               urlDisplayLabel: View Trace in Tempo
               datasourceUid: tempo
+            # Log JSON dari observability middleware (field trace_id)
+            - name: trace_id
+              matcherRegex: '"trace_id":"(\w+)"'
+              url: $${__value.raw}
+              urlDisplayLabel: View Trace in Tempo
+              datasourceUid: tempo
 
       - name: Mimir-Pods-Tenant
         uid: mimir-pods
@@ -81,12 +111,25 @@ datasources:
         secureJsonData:
           httpHeaderValue1: pods
 
+      # Metrik aplikasi (OTLP dari service Go di ecommerce) ada di tenant vm-app.
+      # Datasource ini dipertahankan dengan uid & status default seperti di live cluster.
+      - name: Mimir-App-Service
+        uid: mimir-app-service
+        type: prometheus
+        access: proxy
+        isDefault: true
+        url: http://mimir-gateway.monitoring.svc.cluster.local/prometheus
+        jsonData:
+          httpHeaderName1: X-Scope-OrgID
+          alertmanagerUid: alertmanager
+        secureJsonData:
+          httpHeaderValue1: vm-app
+
       - name: Mimir-Nodes-Tenant
         uid: mimir-nodes
         type: prometheus
         access: proxy
         url: http://mimir-gateway.monitoring.svc.cluster.local/prometheus
-        isDefault: true
         jsonData:
           httpHeaderName1: X-Scope-OrgID
           alertmanagerUid: alertmanager

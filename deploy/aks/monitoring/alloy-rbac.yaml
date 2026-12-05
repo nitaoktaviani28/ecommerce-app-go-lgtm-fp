@@ -1,0 +1,35 @@
+# alloy-rbac.yaml
+# Memberi Alloy izin scrape kubelet dan cAdvisor lewat API server proxy.
+# Tanpa ini scrape /api/v1/nodes/<node>/proxy/metrics/cadvisor return 403 Forbidden.
+#
+# Sebelum apply, pastikan nama service account Alloy:
+#   kubectl get ds alloy -n monitoring -o jsonpath='{.spec.template.spec.serviceAccountName}'
+# Kalau hasilnya bukan "alloy", ubah subjects.name di bawah.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: alloy-kubelet-metrics
+rules:
+  - apiGroups: [""]
+    resources:
+      - nodes
+      - nodes/metrics
+      - nodes/proxy
+      - nodes/stats
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods", "services", "endpoints"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: alloy-kubelet-metrics
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: alloy-kubelet-metrics
+subjects:
+  - kind: ServiceAccount
+    name: alloy
+    namespace: monitoring
