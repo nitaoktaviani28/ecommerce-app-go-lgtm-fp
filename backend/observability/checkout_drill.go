@@ -17,6 +17,9 @@ var simulateCheckoutIssue = os.Getenv("SIMULATE_CHECKOUT_ISSUE") == "true"
 
 var checkoutRequestCount int64
 
+// burnSink menyimpan hasil burnPaymentCPU agar tidak dioptimasi hilang oleh compiler.
+var burnSink float64
+
 // ApplyPaymentDrill menjalankan drill pembayaran untuk satu request.
 // Mengembalikan false jika pembayaran ini sengaja dibuat gagal.
 //
@@ -32,7 +35,8 @@ func ApplyPaymentDrill() bool {
 	}
 
 	n := atomic.AddInt64(&checkoutRequestCount, 1)
-	burnPaymentCPU()
+	// Hasil disimpan ke variabel global agar compiler tidak membuang perhitungan ini.
+	burnSink = burnPaymentCPU()
 
 	if n%3 == 0 {
 		log.Printf("[DRILL] ERROR simulated payment gateway timeout (request #%d)", n)
