@@ -45,6 +45,16 @@ func getUserServiceURL() string {
 	return "http://user-service.ecommerce.svc.cluster.local:8080"
 }
 
+// setOrderStatus memperbarui status order yang tersimpan.
+func setOrderStatus(id, status string) {
+	for i := range orders {
+		if orders[i].ID == id {
+			orders[i].Status = status
+			return
+		}
+	}
+}
+
 func main() {
 	mux := http.NewServeMux()
 	httpClient := observability.TracedHTTPClient()
@@ -100,25 +110,29 @@ func main() {
 			payReq, _ := http.NewRequestWithContext(r.Context(), "POST", getPaymentServiceURL()+"/payments", bytes.NewBuffer(paymentBody))
 			payReq.Header.Set("Content-Type", "application/json")
 			payResp, err := httpClient.Do(payReq)
-			if err != nil {
-				log.Printf("[ORDER] Payment failed for order=%s: %v", order.ID, err)
-				w.WriteHeader(http.StatusCreated)
-				json.NewEncoder(w).Encode(order)
+
+			// Pembayaran gagal: order ditandai payment_failed dan checkout dikembalikan sebagai error.
+			if err != nil || payResp.StatusCode != http.StatusCreated {
+				reason := fmt.Sprintf("payment service unavailable: %v", err)
+				if err == nil {
+					payResp.Body.Close()
+					reason = fmt.Sprintf("payment gateway returned HTTP %d", payResp.StatusCode)
+				}
+				log.Printf("[ORDER] Payment failed for order=%s: %s", order.ID, reason)
+				setOrderStatus(order.ID, "payment_failed")
+				order.Status = "payment_failed"
+				w.WriteHeader(http.StatusBadGateway)
+				json.NewEncoder(w).Encode(map[string]interface{}{
+					"error": "checkout gagal: pembayaran tidak dapat diproses, silakan coba lagi",
+					"order": order,
+				})
 				return
 			}
 			payResp.Body.Close()
 
-			if payResp.StatusCode == http.StatusCreated {
-				order.Status = "paid"
-				// Update in store
-				for i, o := range orders {
-					if o.ID == order.ID {
-						orders[i].Status = "paid"
-						break
-					}
-				}
-				log.Printf("[ORDER] Payment successful, order=%s status=paid", order.ID)
-			}
+			setOrderStatus(order.ID, "paid")
+			order.Status = "paid"
+			log.Printf("[ORDER] Payment successful, order=%s status=paid", order.ID)
 
 			w.WriteHeader(http.StatusCreated)
 			json.NewEncoder(w).Encode(order)

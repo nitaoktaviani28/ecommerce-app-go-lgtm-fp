@@ -408,6 +408,7 @@ export default {
         this.currentPage = 'orders'
         this.loadOrders()
       } catch (err) {
+        trackEvent('checkout_failed', { status: String(err.response?.status || 'network'), reason: err.response?.data?.error || err.message })
         this.showNotification('Checkout failed: ' + (err.response?.data?.error || err.message), 'error')
       } finally {
         this.checkoutLoading = false
