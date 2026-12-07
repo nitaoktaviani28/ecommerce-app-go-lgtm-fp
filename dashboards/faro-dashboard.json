@@ -1,4 +1,4 @@
-﻿{
+{
   "annotations": {
     "list": [
       {
@@ -296,7 +296,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 5
+        "y": 11
       },
       "id": 101,
       "panels": [],
@@ -365,7 +365,7 @@
         "h": 8,
         "w": 16,
         "x": 0,
-        "y": 6
+        "y": 12
       },
       "id": 5,
       "options": {
@@ -425,7 +425,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 6
+        "y": 12
       },
       "id": 6,
       "options": {
@@ -474,7 +474,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 14
+        "y": 20
       },
       "id": 102,
       "panels": [],
@@ -543,7 +543,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 15
+        "y": 21
       },
       "id": 16,
       "options": {
@@ -602,7 +602,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 15
+        "y": 21
       },
       "id": 17,
       "options": {
@@ -651,7 +651,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 23
+        "y": 29
       },
       "id": 103,
       "panels": [],
@@ -684,7 +684,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 24
+        "y": 30
       },
       "id": 9,
       "options": {
@@ -753,7 +753,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 24
+        "y": 30
       },
       "id": 10,
       "options": {
@@ -805,7 +805,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 24
+        "y": 30
       },
       "id": 11,
       "options": {
@@ -860,19 +860,19 @@
             }
           },
           "mappings": [
-            {"options": {"false": {"text": "ðŸ–¥ï¸ Desktop"}}, "type": "value"},
-            {"options": {"true": {"text": "ðŸ“± Mobile"}}, "type": "value"}
+            {"options": {"false": {"text": "Desktop"}}, "type": "value"},
+            {"options": {"true": {"text": "Mobile"}}, "type": "value"}
           ],
           "unit": "short"
         },
         "overrides": [
           {
             "matcher": {"id": "byName", "options": "false"},
-            "properties": [{"id": "color", "value": {"fixedColor": "#ef4444", "mode": "fixed"}}, {"id": "displayName", "value": "ðŸ–¥ï¸ Desktop"}]
+            "properties": [{"id": "color", "value": {"fixedColor": "#ef4444", "mode": "fixed"}}, {"id": "displayName", "value": "Desktop"}]
           },
           {
             "matcher": {"id": "byName", "options": "true"},
-            "properties": [{"id": "color", "value": {"fixedColor": "#3b82f6", "mode": "fixed"}}, {"id": "displayName", "value": "ðŸ“± Mobile"}]
+            "properties": [{"id": "color", "value": {"fixedColor": "#3b82f6", "mode": "fixed"}}, {"id": "displayName", "value": "Mobile"}]
           }
         ]
       }
@@ -883,7 +883,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 32
+        "y": 38
       },
       "id": 104,
       "panels": [],
@@ -916,7 +916,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 33
+        "y": 39
       },
       "id": 12,
       "options": {
@@ -985,7 +985,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 33
+        "y": 39
       },
       "id": 13,
       "options": {
@@ -1034,7 +1034,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 41
+        "y": 47
       },
       "id": 105,
       "panels": [],
@@ -1054,7 +1054,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 42
+        "y": 48
       },
       "id": 14,
       "options": {
@@ -1096,7 +1096,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 42
+        "y": 48
       },
       "id": 18,
       "options": {
@@ -1124,6 +1124,456 @@
       ],
       "title": "Error & Exception Logs",
       "type": "logs"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "${datasource_loki}"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 56
+      },
+      "id": 30,
+      "options": {
+        "dedupStrategy": "none",
+        "enableInfiniteScrolling": false,
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showControls": false,
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource_loki}"
+          },
+          "expr": "{source=\"frontend\"} | logfmt | kind=\"measurement\"",
+          "refId": "A"
+        }
+      ],
+      "title": "[DEBUG] Raw Measurement Logs (Web Vitals)",
+      "type": "logs"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 200
+      },
+      "id": 400,
+      "panels": [],
+      "title": "Checkout & Kegagalan Transaksi",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "${datasource_loki}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 90
+              },
+              {
+                "color": "green",
+                "value": 98
+              }
+            ]
+          },
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 201
+      },
+      "id": 401,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource_loki}"
+          },
+          "expr": "100 * sum(count_over_time({source=\"frontend\"} |= \"checkout_completed\" [$__range])) / (sum(count_over_time({source=\"frontend\"} |= \"checkout_completed\" [$__range])) + sum(count_over_time({source=\"frontend\"} |= \"checkout_failed\" [$__range])))",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Tingkat Sukses Checkout",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "${datasource_loki}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "red",
+            "mode": "fixed"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 201
+      },
+      "id": 402,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource_loki}"
+          },
+          "expr": "sum(count_over_time({source=\"frontend\"} |= \"checkout_failed\" [$__range]))",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Checkout Gagal",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "${datasource_loki}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 209
+      },
+      "id": 404,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource_loki}"
+          },
+          "expr": "sum by (event_data_http_url, event_data_http_status_code) (count_over_time({source=\"frontend\"} |= \"faro.tracing.xml-http-request\" | logfmt | event_data_http_status_code=~\"4..|5..\" [$__range]))",
+          "instant": true,
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "title": "API Gagal dari Browser (per Endpoint dan Status)",
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 217
+      },
+      "id": 406,
+      "panels": [],
+      "title": "Pengalaman Lambat",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "${datasource_loki}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 218
+      },
+      "id": 407,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource_loki}"
+          },
+          "expr": "{source=\"frontend\"} |= \"faro.tracing.xml-http-request\" | logfmt | event_data_duration_ns > 1000000000 | event_data_http_url=~\".*/api/.*\"",
+          "refId": "A"
+        }
+      ],
+      "title": "Panggilan API Lambat (lebih dari 1 detik), per Sesi dan Browser",
+      "type": "logs"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "${datasource_loki}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 3
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 228
+      },
+      "id": 408,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource_loki}"
+          },
+          "expr": "sum by (user_id) (count_over_time({source=\"frontend\"} |= \"faro.tracing.xml-http-request\" | logfmt | event_data_duration_ns > 1000000000 [$__range]))",
+          "instant": true,
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value #A": "Jumlah panggilan lambat",
+              "user_id": "User ID"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Jumlah panggilan lambat",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Ringkasan Lambat per User ID (jumlah panggilan > 1 detik)",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "${datasource_loki}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 228
+      },
+      "id": 409,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource_loki}"
+          },
+          "expr": "{source=\"frontend\"} |= \"checkout_failed\" | logfmt",
+          "refId": "A"
+        }
+      ],
+      "title": "Checkout Gagal per User ID (waktu, halaman, alasan)",
+      "type": "logs"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 236
+      },
+      "id": 410,
+      "panels": [],
+      "title": "Perjalanan per User (ganti User ID di atas dashboard)",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "${datasource_loki}"
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 24,
+        "x": 0,
+        "y": 237
+      },
+      "id": 411,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showTime": true,
+        "sortOrder": "Ascending",
+        "wrapLogMessage": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource_loki}"
+          },
+          "expr": "{source=\"frontend\"} | logfmt | user_id=\"$user_id\" | event_name!=\"\"",
+          "refId": "A"
+        }
+      ],
+      "title": "Aktivitas User: buka halaman, lihat produk, checkout, dan API lambat (urut waktu)",
+      "type": "logs"
     }
   ],
   "preload": false,
@@ -1149,6 +1599,17 @@
         "query": "loki",
         "refresh": 1,
         "type": "datasource"
+      },
+      {
+        "current": {
+          "text": "4",
+          "value": "4"
+        },
+        "label": "User ID (untuk Perjalanan per User)",
+        "name": "user_id",
+        "options": [],
+        "query": "4",
+        "type": "textbox"
       }
     ]
   },
