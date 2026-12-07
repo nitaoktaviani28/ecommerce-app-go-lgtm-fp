@@ -325,6 +325,7 @@ export default {
     const saved = localStorage.getItem('shopUser')
     if (saved) {
       this.user = JSON.parse(saved)
+      identifyUser(this.user.id)
       this.loadProducts()
       this.loadOrders()
     }
@@ -338,9 +339,9 @@ export default {
         const res = await axios.post(`${API_URL}${endpoint}`, this.authForm)
         this.user = res.data.user
         localStorage.setItem('shopUser', JSON.stringify(this.user))
+        identifyUser(this.user.id)
         this.loadProducts()
         this.loadOrders()
-        identifyUser(this.user.id)
         trackEvent('user_auth', { type: this.authMode })
       } catch (err) {
         this.authError = err.response?.data?.error || 'Authentication failed'
