@@ -277,7 +277,7 @@
 
 <script>
 import axios from 'axios'
-import { initFaro, trackEvent, trackError, trackLog } from '../observability/faro'
+import { initFaro, identifyUser, trackEvent, trackError, trackLog } from '../observability/faro'
 
 initFaro()
 
@@ -340,7 +340,8 @@ export default {
         localStorage.setItem('shopUser', JSON.stringify(this.user))
         this.loadProducts()
         this.loadOrders()
-        trackEvent('user_auth', { type: this.authMode, email: this.user.email })
+        identifyUser(this.user.id)
+        trackEvent('user_auth', { type: this.authMode })
       } catch (err) {
         this.authError = err.response?.data?.error || 'Authentication failed'
       } finally {

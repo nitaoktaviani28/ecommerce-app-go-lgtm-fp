@@ -52,6 +52,12 @@ export function getFaro() {
   return faroInstance
 }
 
+// Mengaitkan sesi browser dengan user ID (bukan email).
+// Setelah dipanggil, semua event Faro dari sesi ini membawa user.id.
+export function identifyUser(userId) {
+  faroInstance?.api.setUser({ id: String(userId) })
+}
+
 // Event bisnis, misalnya add_to_cart atau checkout_completed.
 export function trackEvent(name, attributes) {
   faroInstance?.api.pushEvent(name, attributes)
