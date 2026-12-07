@@ -66,7 +66,7 @@ func main() {
 
 			// Drill skenario checkout gagal (dijalankan dari package observability).
 				if !observability.ApplyPaymentDrill() {
-					log.Printf("[PAYMENT] ERROR gateway timeout order=%s amount=%.2f", req.OrderID, req.Amount)
+					observability.LogError(r.Context(), "payment gateway timeout", "order", req.OrderID, "amount", req.Amount)
 					w.WriteHeader(http.StatusGatewayTimeout)
 					fmt.Fprintf(w, `{"error":"payment gateway timeout, please retry"}`)
 					return

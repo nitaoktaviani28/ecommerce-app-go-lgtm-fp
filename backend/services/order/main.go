@@ -118,7 +118,7 @@ func main() {
 					payResp.Body.Close()
 					reason = fmt.Sprintf("payment gateway returned HTTP %d", payResp.StatusCode)
 				}
-				log.Printf("[ORDER] Payment failed for order=%s: %s", order.ID, reason)
+				observability.LogError(r.Context(), "payment failed", "order", order.ID, "reason", reason)
 				setOrderStatus(order.ID, "payment_failed")
 				order.Status = "payment_failed"
 				w.WriteHeader(http.StatusBadGateway)
